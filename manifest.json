@@ -1,17 +1,19 @@
 {
   "id": "./",
-  "name": "RIFT MOBILE - 3D FPS",
+  "name": "RIFT MOBILE",
   "short_name": "RIFT MOBILE",
-  "description": "RIFT MOBILE 3D FPS oyunu",
-  "lang": "tr",
-  "start_url": "./",
+  "description": "RIFT MOBILE - 3D FPS",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "landscape",
   "background_color": "#05080d",
   "theme_color": "#05080d",
   "icons": [
-    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
