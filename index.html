@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05080d">
 <title>RIFT MOBILE - 3D FPS</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-title" content="RIFT MOBILE">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -120,9 +124,12 @@ input[type=range]{padding:0;height:30px}
 .maps{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-bottom:8px}.mc{padding:8px;min-height:48px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.chat.l{height:min(42vh,190px)}.slot{padding:5px;font-size:12px}.cards{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
 }
+#riftInstall{position:fixed;right:12px;top:12px;z-index:100000;border:1px solid #ffad27;border-radius:9px;background:linear-gradient(180deg,#ffb02e,#e08a06);color:#111;font-weight:900;padding:10px 13px;box-shadow:0 3px 0 #8a5300;display:none}
+#riftInstall:active{transform:translateY(2px);box-shadow:none}
 </style>
 </head>
 <body>
+<button id="riftInstall" type="button">OYUNU YÜKLE</button>
 <script>
 window.onerror=function(m,s,l,c,er){var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b00020;color:#fff;font:13px monospace;padding:8px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d);}d.textContent+='HATA: '+m+' (satır '+l+':'+c+')'+(er&&er.stack?' '+String(er.stack).split('\n').slice(0,3).join(' | '):'')+'\n';};
 </script>
@@ -1246,6 +1253,39 @@ setInterval(()=>{if(!relay.ok)relayRestart();},25000);
 setInterval(()=>{if(state==='menu')renderTop();},4000);
 requestAnimationFrame(frame);
 try{startPeer();}catch(e){}
+})();
+</script>
+
+<script>
+/* RIFT MOBILE PWA: yükleme ve güncelleme */
+(function(){
+  const installBtn=document.getElementById('riftInstall');
+  let installPrompt=null;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(!isStandalone){
+    if(isIOS){ installBtn.style.display='block'; installBtn.addEventListener('click',()=>alert('RIFT MOBILE\'ı yüklemek için: Paylaş düğmesine dokun, ardından “Ana Ekrana Ekle” seçeneğini seç.')); }
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.style.display='block';});
+    installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display='none';});
+    window.addEventListener('appinstalled',()=>{installBtn.style.display='none';});
+  }
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',async()=>{
+      try{
+        const reg=await navigator.serviceWorker.register('./sw.js');
+        const showUpdate=()=>{
+          if(!reg.waiting)return;
+          let box=document.getElementById('riftUpdateNotice');
+          if(!box){box=document.createElement('button');box.id='riftUpdateNotice';box.textContent='YENİ GÜNCELLEME — YENİLE';box.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100001;padding:13px 18px;border:1px solid #ffad27;border-radius:10px;background:#171f30;color:#fff;font-weight:900';document.body.appendChild(box);box.addEventListener('click',()=>reg.waiting&&reg.waiting.postMessage({type:'SKIP_WAITING'}));}
+        };
+        if(reg.waiting)showUpdate();
+        reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate();});});
+        navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__riftReloading){window.__riftReloading=true;location.reload();}});
+        // Sunucudaki yeni sürümü düzenli kontrol et.
+        setInterval(()=>reg.update().catch(()=>{}),5*60*1000);
+      }catch(err){console.warn('RIFT PWA kaydı başarısız:',err);}
+    });
+  }
 })();
 </script>
 </body>
